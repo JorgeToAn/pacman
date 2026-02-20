@@ -1,13 +1,14 @@
 package org.example;
 
 import java.awt.*;
+import java.awt.event.*;
 import java.util.HashSet;
 import javax.swing.*;
 
-public class Game extends JPanel {
-    private int tilesize = 32;
-    private int rows = 21;
-    private int columns = 19;
+public class Game extends JPanel implements ActionListener, KeyListener {
+    private final int tilesize = 32;
+    private final int rows = 21;
+    private final int columns = 19;
     private int boardWidth = columns * tilesize;
     private int boardHeight = rows * tilesize;
 
@@ -26,7 +27,7 @@ public class Game extends JPanel {
      X = wall, O = skip, P = pac man, ' ' = food
      Ghosts: b = blue, o = orange, p = pink, r = red
     */
-    private String[] tileMap = {
+    private final String[] tileMap = {
             "XXXXXXXXXXXXXXXXXXX",
             "X        X        X",
             "X XX XXX X XXX XX X",
@@ -55,9 +56,13 @@ public class Game extends JPanel {
     HashSet<Block> ghosts;
     Block pacman;
 
+    Timer gameLoop;
+
     Game() {
         setPreferredSize(new Dimension(boardWidth, boardHeight));
         setBackground(Color.BLACK);
+        addKeyListener(this);
+        setFocusable(true);
 
         wallImage = new ImageIcon(getClass().getResource("/wall.png")).getImage();
         blueGhostImage = new ImageIcon(getClass().getResource("/blue_ghost.png")).getImage();
@@ -71,6 +76,8 @@ public class Game extends JPanel {
         pacmanLeftImage = new ImageIcon(getClass().getResource("/pacman_left.png")).getImage();
 
         loadMap();
+        gameLoop = new Timer(50, this); // 1000ms/50ms = 20fps
+        gameLoop.start();
     }
 
     public void loadMap() {
@@ -140,6 +147,43 @@ public class Game extends JPanel {
         g.setColor(Color.WHITE);
         for (Block food : foods) {
             g.fillRect(food.x, food.y, food.width, food.height);
+        }
+    }
+
+    public void move() {
+        pacman.x += pacman.velocityX;
+        pacman.y += pacman.velocityY;
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent actionEvent) {
+        move();
+        repaint();
+    }
+
+    @Override
+    public void keyTyped(KeyEvent keyEvent) {}
+
+    @Override
+    public void keyPressed(KeyEvent keyEvent) {
+
+    }
+
+    @Override
+    public void keyReleased(KeyEvent keyEvent) {
+        switch (keyEvent.getKeyCode()) {
+            case KeyEvent.VK_UP:
+                pacman.updateDirection(Block.Direction.UP);
+                break;
+            case KeyEvent.VK_DOWN:
+                pacman.updateDirection(Block.Direction.DOWN);
+                break;
+            case KeyEvent.VK_LEFT:
+                pacman.updateDirection(Block.Direction.LEFT);
+                break;
+            case KeyEvent.VK_RIGHT:
+                pacman.updateDirection(Block.Direction.RIGHT);
+                break;
         }
     }
 }

@@ -19,6 +19,7 @@ public class Main {
         Game game = new Game();
         frame.add(game);
         frame.pack();
+        game.requestFocus();
         frame.setVisible(true);
     }
 }
