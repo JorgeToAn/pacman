@@ -134,25 +134,24 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     }
 
     public void draw(Graphics g) {
-        g.drawImage(pacman.image, pacman.x, pacman.y, pacman.width, pacman.height, null);
+        g.drawImage(pacman.image, pacman.position.x, pacman.position.y, pacman.width, pacman.height, null);
 
         for (Block wall : walls) {
-            g.drawImage(wall.image, wall.x, wall.y, wall.width, wall.height, null);
+            g.drawImage(wall.image, wall.position.x, wall.position.y, wall.width, wall.height, null);
         }
 
         for (Block ghost : ghosts) {
-            g.drawImage(ghost.image, ghost.x, ghost.y, ghost.width, ghost.height, null);
+            g.drawImage(ghost.image, ghost.position.x, ghost.position.y, ghost.width, ghost.height, null);
         }
 
         g.setColor(Color.WHITE);
         for (Block food : foods) {
-            g.fillRect(food.x, food.y, food.width, food.height);
+            g.fillRect(food.position.x, food.position.y, food.width, food.height);
         }
     }
 
     public void move() {
-        pacman.x += pacman.velocityX;
-        pacman.y += pacman.velocityY;
+        pacman.position = pacman.position.add(pacman.velocity);
     }
 
     @Override
