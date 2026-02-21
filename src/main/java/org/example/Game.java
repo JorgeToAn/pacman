@@ -64,6 +64,13 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         addKeyListener(this);
         setFocusable(true);
 
+        loadAssets();
+        loadMap();
+        gameLoop = new Timer(50, this); // 1000ms/50ms = 20fps
+        gameLoop.start();
+    }
+
+    public void loadAssets() {
         wallImage = new ImageIcon(getClass().getResource("/wall.png")).getImage();
         blueGhostImage = new ImageIcon(getClass().getResource("/blue_ghost.png")).getImage();
         orangeGhostImage = new ImageIcon(getClass().getResource("/orange_ghost.png")).getImage();
@@ -74,10 +81,6 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         pacmanRightImage = new ImageIcon(getClass().getResource("/pacman_right.png")).getImage();
         pacmanDownImage = new ImageIcon(getClass().getResource("/pacman_down.png")).getImage();
         pacmanLeftImage = new ImageIcon(getClass().getResource("/pacman_left.png")).getImage();
-
-        loadMap();
-        gameLoop = new Timer(50, this); // 1000ms/50ms = 20fps
-        gameLoop.start();
     }
 
     public void loadMap() {
@@ -152,8 +155,41 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     public void move() {
         pacman.position = pacman.position.add(pacman.velocity);
+
+        for (Block wall : walls) {
+            if (checkCollision(pacman, wall)) {
+                pacman.position = pacman.position.subtract(pacman.velocity);
+                break;
+            }
+        }
     }
 
+    // collision between AABBs
+    public boolean checkCollision(Block a, Block b) {
+        boolean collisionX = a.position.x + a.width > b.position.x && b.position.x + b.width > a.position.x;
+        boolean collisionY = a.position.y + a.height > b.position.y && b.position.y + b.height > a.position.y;
+
+        return collisionX && collisionY;
+    }
+
+    public void updatePacmanImage() {
+        switch (pacman.direction) {
+            case Block.Direction.UP:
+                pacman.image = pacmanUpImage;
+                break;
+            case Block.Direction.DOWN:
+                pacman.image = pacmanDownImage;
+                break;
+            case Block.Direction.LEFT:
+                pacman.image = pacmanLeftImage;
+                break;
+            case Block.Direction.RIGHT:
+                pacman.image = pacmanRightImage;
+                break;
+        }
+    }
+
+    // update function, called by the gameLoop Timer
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
         move();
@@ -164,25 +200,40 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     public void keyTyped(KeyEvent keyEvent) {}
 
     @Override
-    public void keyPressed(KeyEvent keyEvent) {
-
-    }
+    public void keyPressed(KeyEvent keyEvent) {}
 
     @Override
     public void keyReleased(KeyEvent keyEvent) {
+        Block.Direction prevDirection = pacman.direction;
+
         switch (keyEvent.getKeyCode()) {
             case KeyEvent.VK_UP:
+                if (pacman.direction == Block.Direction.UP) return;
                 pacman.updateDirection(Block.Direction.UP);
                 break;
             case KeyEvent.VK_DOWN:
+                if (pacman.direction == Block.Direction.DOWN) return;
                 pacman.updateDirection(Block.Direction.DOWN);
                 break;
             case KeyEvent.VK_LEFT:
+                if (pacman.direction == Block.Direction.LEFT) return;
                 pacman.updateDirection(Block.Direction.LEFT);
                 break;
             case KeyEvent.VK_RIGHT:
+                if (pacman.direction == Block.Direction.RIGHT) return;
                 pacman.updateDirection(Block.Direction.RIGHT);
                 break;
         }
+
+        pacman.position = pacman.position.add(pacman.velocity);
+        for (Block wall : walls) {
+            if (checkCollision(pacman, wall)) {
+                pacman.position = pacman.position.subtract(pacman.velocity);
+                pacman.updateDirection(prevDirection);
+                break;
+            }
+        }
+
+        updatePacmanImage();
     }
 }
