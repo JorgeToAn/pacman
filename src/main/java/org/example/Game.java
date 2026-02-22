@@ -62,6 +62,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     int score = 0;
     int lives = 3;
+    boolean gameOver = false;
 
     Game() {
         setPreferredSize(new Dimension(boardWidth, boardHeight));
@@ -122,7 +123,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
                         ghosts.add(orangeGhost);
                         break;
                     case 'P':
-                        pacman = new Block(x, y, tilesize, tilesize, pacmanLeftImage);
+                        pacman = new Block(x, y, tilesize, tilesize, pacmanRightImage);
                         break;
                     case ' ':
                         Block food = new Block(x + 14, y + 14, 4, 4, null);
@@ -164,9 +165,19 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             g.fillRect(food.position.x, food.position.y, food.width, food.height);
         }
 
-        g.setFont(new Font("Arial", Font.PLAIN, 18));
-        g.drawString(String.format("Lives: %d", lives), boardWidth - 96, 16);
-        g.drawString(String.format("Score: %d", score), 16, 16);
+        if (gameOver) {
+            int halfWidth = (boardWidth / 2) - 64;
+            int halfHeight = boardHeight / 2;
+            g.setFont(new Font("Arial", Font.BOLD, 24));
+            g.drawString("GAME OVER", halfWidth, halfHeight);
+            g.drawString("Final Score", halfWidth, halfHeight + 32);
+            g.drawString(String.valueOf(score), halfWidth, halfHeight + 64);
+            g.drawString("Press any key to restart", halfWidth - 64, halfHeight + 96);
+        } else {
+            g.setFont(new Font("Arial", Font.PLAIN, 18));
+            g.drawString(String.format("Lives: %d", lives), boardWidth - 96, 16);
+            g.drawString(String.format("Score: %d", score), 16, 16);
+        }
     }
 
     public void move() {
@@ -180,6 +191,14 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
 
         for (Block ghost : ghosts) {
+            if (checkCollision(ghost, pacman)) {
+                lives -= 1;
+                if (lives == 0) {
+                    gameOver = true;
+                    return;
+                }
+                resetPositions();
+            }
             // if the ghost is stuck on the long hallway, try to go up
             if (ghost.position.y == tilesize * 9 && ghost.direction != Direction.UP && ghost.direction != Direction.DOWN) {
                 Direction prevDirection = ghost.direction;
@@ -237,11 +256,31 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    public void resetPositions() {
+        pacman.reset();
+        pacman.image = pacmanRightImage;
+        for (Block ghost : ghosts) {
+            ghost.reset();
+        }
+        setInitialGhostDirections();
+    }
+
+    public void resetGame() {
+        resetPositions();
+        score = 0;
+        lives = 3;
+        gameOver = false;
+        gameLoop.start();
+    }
+
     // update function, called by the gameLoop Timer
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
         move();
         repaint();
+        if (gameOver) {
+            gameLoop.stop();
+        }
     }
 
     @Override
@@ -252,6 +291,11 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void keyReleased(KeyEvent keyEvent) {
+        if (gameOver) {
+            resetGame();
+            return;
+        }
+
         Direction prevDirection = pacman.direction;
 
         switch (keyEvent.getKeyCode()) {

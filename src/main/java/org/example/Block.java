@@ -46,4 +46,9 @@ public class Block {
                 break;
         }
     }
+
+    public void reset() {
+        position = startPosition;
+        velocity = new Vector(0, 0);
+    }
 }
