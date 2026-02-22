@@ -136,7 +136,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     public void setInitialGhostDirections() {
         for (Block ghost : ghosts) {
-            ghost.updateDirection(Block.Direction.values()[random.nextInt(4)]);
+            ghost.updateDirection(Direction.values()[random.nextInt(4)]);
         }
     }
 
@@ -174,9 +174,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
         for (Block ghost : ghosts) {
             // if the ghost is stuck on the long hallway, try to go up
-            if (ghost.position.y == tilesize * 9 && ghost.direction != Block.Direction.UP && ghost.direction != Block.Direction.DOWN) {
-                Block.Direction prevDirection = ghost.direction;
-                ghost.updateDirection(Block.Direction.UP);
+            if (ghost.position.y == tilesize * 9 && ghost.direction != Direction.UP && ghost.direction != Direction.DOWN) {
+                Direction prevDirection = ghost.direction;
+                ghost.updateDirection(Direction.UP);
                 ghost.position = ghost.position.add(ghost.velocity);
                 // check that it's a valid direction
                 for (Block wall : walls) {
@@ -190,7 +190,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             for (Block wall : walls) {
                 if (checkCollision(ghost, wall) || ghost.position.x <= 0 || ghost.position.x + ghost.width >= boardWidth) {
                     ghost.position = ghost.position.subtract(ghost.velocity);
-                    ghost.updateDirection(Block.Direction.values()[random.nextInt(4)]);
+                    ghost.updateDirection(Direction.values()[random.nextInt(4)]);
                 }
             }
         }
@@ -206,16 +206,16 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     public void updatePacmanImage() {
         switch (pacman.direction) {
-            case Block.Direction.UP:
+            case Direction.UP:
                 pacman.image = pacmanUpImage;
                 break;
-            case Block.Direction.DOWN:
+            case Direction.DOWN:
                 pacman.image = pacmanDownImage;
                 break;
-            case Block.Direction.LEFT:
+            case Direction.LEFT:
                 pacman.image = pacmanLeftImage;
                 break;
-            case Block.Direction.RIGHT:
+            case Direction.RIGHT:
                 pacman.image = pacmanRightImage;
                 break;
         }
@@ -236,24 +236,24 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void keyReleased(KeyEvent keyEvent) {
-        Block.Direction prevDirection = pacman.direction;
+        Direction prevDirection = pacman.direction;
 
         switch (keyEvent.getKeyCode()) {
             case KeyEvent.VK_UP:
-                if (pacman.direction == Block.Direction.UP) return;
-                pacman.updateDirection(Block.Direction.UP);
+                if (pacman.direction == Direction.UP) return;
+                pacman.updateDirection(Direction.UP);
                 break;
             case KeyEvent.VK_DOWN:
-                if (pacman.direction == Block.Direction.DOWN) return;
-                pacman.updateDirection(Block.Direction.DOWN);
+                if (pacman.direction == Direction.DOWN) return;
+                pacman.updateDirection(Direction.DOWN);
                 break;
             case KeyEvent.VK_LEFT:
-                if (pacman.direction == Block.Direction.LEFT) return;
-                pacman.updateDirection(Block.Direction.LEFT);
+                if (pacman.direction == Direction.LEFT) return;
+                pacman.updateDirection(Direction.LEFT);
                 break;
             case KeyEvent.VK_RIGHT:
-                if (pacman.direction == Block.Direction.RIGHT) return;
-                pacman.updateDirection(Block.Direction.RIGHT);
+                if (pacman.direction == Direction.RIGHT) return;
+                pacman.updateDirection(Direction.RIGHT);
                 break;
         }
 

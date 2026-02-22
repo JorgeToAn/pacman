@@ -15,10 +15,6 @@ public class Block {
 
     private final int tilesize = 32;
 
-    public enum Direction {
-        UP, DOWN, LEFT, RIGHT
-    }
-
     Block(int x, int y, int width, int height, Image image) {
         this.position = new Vector(x, y);
         this.width = width;
