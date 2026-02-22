@@ -63,6 +63,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     int score = 0;
     int lives = 3;
     boolean gameOver = false;
+    boolean levelFinished = false;
 
     Game() {
         setPreferredSize(new Dimension(boardWidth, boardHeight));
@@ -165,14 +166,21 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             g.fillRect(food.position.x, food.position.y, food.width, food.height);
         }
 
-        if (gameOver) {
+        if (gameOver || levelFinished) {
             int halfWidth = (boardWidth / 2) - 64;
             int halfHeight = boardHeight / 2;
             g.setFont(new Font("Arial", Font.BOLD, 24));
-            g.drawString("GAME OVER", halfWidth, halfHeight);
-            g.drawString("Final Score", halfWidth, halfHeight + 32);
-            g.drawString(String.valueOf(score), halfWidth, halfHeight + 64);
-            g.drawString("Press any key to restart", halfWidth - 64, halfHeight + 96);
+            if (gameOver) {
+                g.drawString("GAME OVER", halfWidth, halfHeight);
+                g.drawString("Final Score", halfWidth, halfHeight + 32);
+                g.drawString(String.valueOf(score), halfWidth, halfHeight + 64);
+                g.drawString("Press any key to restart", halfWidth - 64, halfHeight + 96);
+            }
+            if (levelFinished) {
+                g.drawString("YOU WIN", halfWidth, halfHeight);
+                g.drawString("Press any key to continue", halfWidth - 96, halfHeight + 32);
+                g.drawString("to the next level", halfWidth - 32, halfHeight + 64);
+            }
         } else {
             g.setFont(new Font("Arial", Font.PLAIN, 18));
             g.drawString(String.format("Lives: %d", lives), boardWidth - 96, 16);
@@ -229,6 +237,10 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             }
         }
         foods.remove(foodEaten);
+
+        if (foods.isEmpty()) {
+            levelFinished = true;
+        }
     }
 
     // collision between AABBs
@@ -273,12 +285,18 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         gameLoop.start();
     }
 
+    public void nextLevel() {
+        loadMap();
+        levelFinished = false;
+        gameLoop.start();
+    }
+
     // update function, called by the gameLoop Timer
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
         move();
         repaint();
-        if (gameOver) {
+        if (gameOver || levelFinished) {
             gameLoop.stop();
         }
     }
@@ -293,6 +311,10 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     public void keyReleased(KeyEvent keyEvent) {
         if (gameOver) {
             resetGame();
+            return;
+        }
+        if (levelFinished) {
+            nextLevel();
             return;
         }
 
