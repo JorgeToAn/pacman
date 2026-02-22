@@ -60,6 +60,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     Random random = new Random();
     Timer gameLoop;
 
+    int score = 0;
+    int lives = 3;
+
     Game() {
         setPreferredSize(new Dimension(boardWidth, boardHeight));
         setBackground(Color.BLACK);
@@ -160,6 +163,10 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         for (Block food : foods) {
             g.fillRect(food.position.x, food.position.y, food.width, food.height);
         }
+
+        g.setFont(new Font("Arial", Font.PLAIN, 18));
+        g.drawString(String.format("Lives: %d", lives), boardWidth - 96, 16);
+        g.drawString(String.format("Score: %d", score), 16, 16);
     }
 
     public void move() {
@@ -194,6 +201,15 @@ public class Game extends JPanel implements ActionListener, KeyListener {
                 }
             }
         }
+
+        Block foodEaten = null;
+        for (Block food : foods) {
+            if (checkCollision(pacman, food)) {
+                score += 10;
+                foodEaten = food;
+            }
+        }
+        foods.remove(foodEaten);
     }
 
     // collision between AABBs
