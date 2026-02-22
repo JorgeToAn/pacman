@@ -194,8 +194,10 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    /// Updates the positions of Pac-Man and the ghosts, as well as check collisions
     public void move() {
         pacman.position = pacman.position.add(pacman.velocity);
+        handleScreenWrap(pacman);
 
         for (Block wall : walls) {
             if (checkCollision(pacman, wall)) {
@@ -227,8 +229,9 @@ public class Game extends JPanel implements ActionListener, KeyListener {
                 }
             }
             ghost.position = ghost.position.add(ghost.velocity);
+            handleScreenWrap(ghost);
             for (Block wall : walls) {
-                if (checkCollision(ghost, wall) || ghost.position.x <= 0 || ghost.position.x + ghost.width >= boardWidth) {
+                if (checkCollision(ghost, wall)) {
                     ghost.position = ghost.position.subtract(ghost.velocity);
                     ghost.updateDirection(Direction.values()[random.nextInt(4)]);
                 }
@@ -255,6 +258,17 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         boolean collisionY = a.position.y + a.height > b.position.y && b.position.y + b.height > a.position.y;
 
         return collisionX && collisionY;
+    }
+
+    /// Handles moving off-screen and appearing at the other side.
+    ///
+    /// Side effect: modifies the block's position.
+    public void handleScreenWrap(Block block) {
+        if (block.position.x + block.width < 0) {
+            block.position.x = boardWidth;
+        } else if (block.position.x > boardWidth) {
+            block.position.x = 0;
+        }
     }
 
     public void updatePacmanImage() {
