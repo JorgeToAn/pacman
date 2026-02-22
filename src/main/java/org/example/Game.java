@@ -3,6 +3,7 @@ package org.example;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Random;
 import javax.swing.*;
 
@@ -10,8 +11,8 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     private final int tilesize = 32;
     private final int rows = 21;
     private final int columns = 19;
-    private int boardWidth = columns * tilesize;
-    private int boardHeight = rows * tilesize;
+    private final int boardWidth = columns * tilesize;
+    private final int boardHeight = rows * tilesize;
 
     private Image wallImage;
     private Image blueGhostImage;
@@ -78,17 +79,22 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         gameLoop.start();
     }
 
-    public void loadAssets() {
-        wallImage = new ImageIcon(getClass().getResource("/wall.png")).getImage();
-        blueGhostImage = new ImageIcon(getClass().getResource("/blue_ghost.png")).getImage();
-        orangeGhostImage = new ImageIcon(getClass().getResource("/orange_ghost.png")).getImage();
-        pinkGhostImage = new ImageIcon(getClass().getResource("/pink_ghost.png")).getImage();
-        redGhostImage = new ImageIcon(getClass().getResource("/red_ghost.png")).getImage();
+    public Image loadImage(String URL) {
+        ImageIcon imageIcon = new ImageIcon(Objects.requireNonNull(getClass().getResource(URL)));
+        return imageIcon.getImage();
+    }
 
-        pacmanUpImage = new ImageIcon(getClass().getResource("/pacman_up.png")).getImage();
-        pacmanRightImage = new ImageIcon(getClass().getResource("/pacman_right.png")).getImage();
-        pacmanDownImage = new ImageIcon(getClass().getResource("/pacman_down.png")).getImage();
-        pacmanLeftImage = new ImageIcon(getClass().getResource("/pacman_left.png")).getImage();
+    public void loadAssets() {
+        wallImage = loadImage("/wall.png");
+        blueGhostImage = loadImage("/blue_ghost.png");
+        orangeGhostImage = loadImage("/orange_ghost.png");
+        pinkGhostImage = loadImage("/pink_ghost.png");
+        redGhostImage = loadImage("/red_ghost.png");
+
+        pacmanUpImage = loadImage("/pacman_up.png");
+        pacmanRightImage = loadImage("/pacman_right.png");
+        pacmanDownImage = loadImage("/pacman_down.png");
+        pacmanLeftImage = loadImage("/pacman_left.png");
     }
 
     public void loadMap() {
