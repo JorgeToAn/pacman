@@ -3,6 +3,7 @@ package org.example;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.HashSet;
+import java.util.Random;
 import javax.swing.*;
 
 public class Game extends JPanel implements ActionListener, KeyListener {
@@ -56,6 +57,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
     HashSet<Block> ghosts;
     Block pacman;
 
+    Random random = new Random();
     Timer gameLoop;
 
     Game() {
@@ -66,6 +68,7 @@ public class Game extends JPanel implements ActionListener, KeyListener {
 
         loadAssets();
         loadMap();
+        setInitialGhostDirections();
         gameLoop = new Timer(50, this); // 1000ms/50ms = 20fps
         gameLoop.start();
     }
@@ -131,6 +134,12 @@ public class Game extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    public void setInitialGhostDirections() {
+        for (Block ghost : ghosts) {
+            ghost.updateDirection(Block.Direction.values()[random.nextInt(4)]);
+        }
+    }
+
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         draw(g);
@@ -160,6 +169,29 @@ public class Game extends JPanel implements ActionListener, KeyListener {
             if (checkCollision(pacman, wall)) {
                 pacman.position = pacman.position.subtract(pacman.velocity);
                 break;
+            }
+        }
+
+        for (Block ghost : ghosts) {
+            // if the ghost is stuck on the long hallway, try to go up
+            if (ghost.position.y == tilesize * 9 && ghost.direction != Block.Direction.UP && ghost.direction != Block.Direction.DOWN) {
+                Block.Direction prevDirection = ghost.direction;
+                ghost.updateDirection(Block.Direction.UP);
+                ghost.position = ghost.position.add(ghost.velocity);
+                // check that it's a valid direction
+                for (Block wall : walls) {
+                    if (checkCollision(ghost, wall)) {
+                        ghost.position = ghost.position.subtract(ghost.velocity);
+                        ghost.updateDirection(prevDirection);
+                    }
+                }
+            }
+            ghost.position = ghost.position.add(ghost.velocity);
+            for (Block wall : walls) {
+                if (checkCollision(ghost, wall) || ghost.position.x <= 0 || ghost.position.x + ghost.width >= boardWidth) {
+                    ghost.position = ghost.position.subtract(ghost.velocity);
+                    ghost.updateDirection(Block.Direction.values()[random.nextInt(4)]);
+                }
             }
         }
     }
